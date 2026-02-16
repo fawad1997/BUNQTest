@@ -1,8 +1,12 @@
-# Chat Application Backend
+# Chat Application
 
 RESTful JSON API for a chat application built with **PHP 8.1+**, **Slim 4**, and **SQLite**.
 
 Users can create accounts, create/join public chat groups, send messages, and poll for new messages with cursor-based pagination.
+
+**🌐 Live Demo:** [https://bunq.dexonsoft.com](https://bunq.dexonsoft.com)
+
+> **Note:** The `main` branch contains the backend API only. For the full-stack application with frontend, see the `ui` branch.
 
 ---
 
