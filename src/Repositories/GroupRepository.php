@@ -49,4 +49,26 @@ final class GroupRepository
         $stmt = $this->pdo->query('SELECT * FROM groups ORDER BY id ASC');
         return $stmt->fetchAll();
     }
+
+    /**
+     * Return all groups with an `is_member` flag for the given user.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findAllWithMembership(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT g.*,
+                    CASE WHEN m.id IS NOT NULL THEN 1 ELSE 0 END AS is_member
+             FROM groups g
+             LEFT JOIN memberships m ON m.group_id = g.id AND m.user_id = :user_id
+             ORDER BY g.id ASC'
+        );
+        $stmt->execute(['user_id' => $userId]);
+
+        return array_map(function (array $row): array {
+            $row['is_member'] = (bool) $row['is_member'];
+            return $row;
+        }, $stmt->fetchAll());
+    }
 }

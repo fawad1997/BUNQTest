@@ -30,11 +30,12 @@ final class GroupController
     }
 
     /**
-     * GET /groups — List all groups.
+     * GET /groups — List all groups (with membership flag for current user).
      */
     public function list(Request $request, Response $response): Response
     {
-        $groups = $this->groupService->listGroups();
+        $user   = $request->getAttribute('user');
+        $groups = $this->groupService->listGroups((int) $user['id']);
 
         return self::json($response, ['data' => $groups]);
     }

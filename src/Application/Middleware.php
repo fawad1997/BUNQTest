@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application;
 
+use App\Middleware\CorsMiddleware;
 use App\Middleware\JsonResponseMiddleware;
 use Slim\App;
 
@@ -19,6 +20,9 @@ final class Middleware
 
         // Ensure all responses have JSON content-type
         $app->add(JsonResponseMiddleware::class);
+
+        // CORS headers for cross-origin frontend requests
+        $app->add(CorsMiddleware::class);
 
         // Routing middleware — must be added before error middleware
         $app->addRoutingMiddleware();

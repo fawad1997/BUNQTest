@@ -1,0 +1,72 @@
+/* ── Custom styles & Tailwind overrides ───────────────── */
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.3);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.5);
+}
+
+/* Tab active state */
+.tab-active {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+}
+
+/* Message appear animation */
+.msg-appear {
+    animation: msg-fade-in 0.2s ease-out;
+}
+@keyframes msg-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Focus ring for accessibility */
+input:focus-visible,
+button:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Smooth sidebar / chat transitions on mobile */
+@media (max-width: 767px) {
+    #sidebar,
+    #chat-area {
+        transition: transform 0.2s ease-in-out;
+    }
+}
+
+/* Group item hover */
+.group-item:hover .join-btn {
+    opacity: 1;
+}
+
+/* Toast animation */
+#toast {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Message input — prevent resize, set min height */
+#message-input {
+    min-height: 42px;
+}
+
+/* Body overflow hidden to prevent double scrollbars */
+body {
+    overflow: hidden;
+}

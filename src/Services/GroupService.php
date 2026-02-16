@@ -44,12 +44,16 @@ final class GroupService
     }
 
     /**
-     * List all groups.
+     * List all groups, optionally enriched with membership info.
      *
      * @return list<array<string, mixed>>
      */
-    public function listGroups(): array
+    public function listGroups(?int $userId = null): array
     {
+        if ($userId !== null) {
+            return $this->groupRepository->findAllWithMembership($userId);
+        }
+
         return $this->groupRepository->findAll();
     }
 

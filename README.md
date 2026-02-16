@@ -1,6 +1,6 @@
-# Chat Application Backend
+# Chat Application
 
-RESTful JSON API for a chat application built with **PHP 8.1+**, **Slim 4**, and **SQLite**.
+RESTful JSON API backend + single-page frontend for a chat application built with **PHP 8.1+**, **Slim 4**, **SQLite**, and **vanilla JavaScript** with **Tailwind CSS**.
 
 Users can create accounts, create/join public chat groups, send messages, and poll for new messages with cursor-based pagination.
 
@@ -41,6 +41,43 @@ php composer.phar test
 ```
 
 Tests use an **in-memory SQLite** database — no setup required.
+
+---
+
+## Frontend
+
+The frontend is a standalone single-page app in the `frontend/` directory — vanilla JS with Tailwind CSS (CDN), no build step required.
+
+### Serving the frontend
+
+Use any static file server:
+
+```bash
+# Using npx (Node.js)
+npx serve frontend -l 3000
+
+# Using Python
+python -m http.server 3000 --directory frontend
+
+# Or simply open frontend/index.html in a browser
+```
+
+Then open **http://localhost:3000** in your browser.
+
+### Configuration
+
+By default the frontend connects to the API at `http://localhost:8080`. To change this, set `window.CHAT_API_URL` before the app loads, or edit the constant in `frontend/js/app.js`.
+
+### Features
+
+- **Account creation** with token reveal + copy
+- **Token-based sign-in** for returning users (persisted in localStorage)
+- **Group list** with real-time join/leave status and unread badges
+- **Chat interface** with message bubbles, auto-scroll, and character counter
+- **3-second polling** for new messages with cursor-based `since_id`
+- **Sound notifications** via Web Audio API when new messages arrive
+- **Unread count** in browser tab title
+- **Responsive layout** — sidebar + chat on desktop, slide navigation on mobile
 
 ---
 
@@ -184,17 +221,26 @@ Invoke-RestMethod -Uri "http://localhost:8080/groups/1/messages?since_id=42" -He
 
 ```
 ├── public/
-│   └── index.php               # Entry point
+│   └── index.php               # API entry point
 ├── src/
 │   ├── Application/            # App bootstrap, DI, routes, middleware, errors
 │   ├── Controllers/            # HTTP request handlers (thin)
 │   ├── Exceptions/             # Custom exception classes
-│   ├── Middleware/              # Auth & JSON response middleware
+│   ├── Middleware/              # Auth, CORS & JSON response middleware
 │   ├── Repositories/           # Data access layer (PDO/SQLite)
 │   └── Services/               # Business logic layer
 ├── database/
 │   ├── schema.sql              # Database schema
 │   └── migrate.php             # Migration script
+├── frontend/
+│   ├── index.html              # SPA shell (Tailwind CSS CDN)
+│   ├── css/app.css             # Custom styles
+│   └── js/
+│       ├── app.js              # Entry point — wires everything
+│       ├── api.js              # API client (fetch wrapper)
+│       ├── state.js            # Reactive state store
+│       ├── views/              # Login, groups sidebar, chat views
+│       └── utils/              # Polling manager, notifications
 ├── tests/
 │   ├── TestCase.php            # Base test case with helpers
 │   └── Controllers/            # Integration tests
@@ -212,3 +258,5 @@ Invoke-RestMethod -Uri "http://localhost:8080/groups/1/messages?since_id=42" -He
 - **WAL mode** — SQLite journal mode set to WAL for concurrent read performance.
 - **Prepared statements only** — All queries use parameterised prepared statements to prevent SQL injection.
 - **Layered architecture** — Controllers → Services → Repositories with clear separation of concerns.
+- **CORS middleware** — Enables cross-origin requests from the separate frontend origin.
+- **Vanilla JS frontend** — No build step, ES modules, Tailwind CSS via CDN. Easy to review and serve.

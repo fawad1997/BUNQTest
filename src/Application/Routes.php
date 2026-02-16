@@ -34,6 +34,11 @@ final class Routes
             return $response->withHeader('Content-Type', 'application/json');
         });
 
+        // CORS preflight
+        $app->options('/{routes:.+}', function ($request, $response) {
+            return $response;
+        });
+
         // Public route — no authentication required
         $app->post('/users', [UserController::class, 'create']);
 
