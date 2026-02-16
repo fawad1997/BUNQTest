@@ -1,0 +1,21 @@
+ASSIGNMENT_INSTRUCTIONS.md
+
+# Dependencies
+/vendor/
+
+# Database
+/database/database.sqlite
+
+# PHPUnit
+.phpunit.cache
+.phpunit.result.cache
+
+# IDE
+/.idea/
+/.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

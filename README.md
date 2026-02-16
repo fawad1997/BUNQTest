@@ -1,0 +1,214 @@
+# Chat Application Backend
+
+RESTful JSON API for a chat application built with **PHP 8.1+**, **Slim 4**, and **SQLite**.
+
+Users can create accounts, create/join public chat groups, send messages, and poll for new messages with cursor-based pagination.
+
+---
+
+## Prerequisites
+
+- **PHP 8.1+** with extensions: `pdo_sqlite`, `mbstring`, `json`
+- **Composer** ([getcomposer.org](https://getcomposer.org))
+
+## Installation
+
+```bash
+# Install dependencies
+php composer.phar install
+
+# Create the SQLite database
+php composer.phar migrate
+```
+
+## Running the Server
+
+```bash
+php composer.phar start
+# → Server running at http://localhost:8080
+```
+
+Or manually:
+
+```bash
+php -S localhost:8080 -t public
+```
+
+## Running Tests
+
+```bash
+php composer.phar test
+```
+
+Tests use an **in-memory SQLite** database — no setup required.
+
+---
+
+## API Reference
+
+All endpoints return JSON. Authenticated endpoints require a `Authorization: Bearer <token>` header.
+
+### Users
+
+| Method | Endpoint     | Auth | Description          |
+|--------|-------------|------|----------------------|
+| POST   | `/users`    | No   | Create a new user    |
+| GET    | `/users/me` | Yes  | Get current user info|
+
+### Groups
+
+| Method | Endpoint              | Auth | Description      |
+|--------|----------------------|------|------------------|
+| POST   | `/groups`            | Yes  | Create a group   |
+| GET    | `/groups`            | Yes  | List all groups  |
+| GET    | `/groups/{id}`       | Yes  | Get group detail |
+| POST   | `/groups/{id}/join`  | Yes  | Join a group     |
+| DELETE | `/groups/{id}/leave` | Yes  | Leave a group    |
+
+### Messages
+
+| Method | Endpoint                  | Auth | Description                      |
+|--------|--------------------------|------|----------------------------------|
+| POST   | `/groups/{id}/messages`  | Yes  | Send a message (must be member)  |
+| GET    | `/groups/{id}/messages`  | Yes  | List messages (must be member)   |
+
+**Query parameters for listing messages:**
+
+| Parameter  | Type    | Description                                    |
+|-----------|---------|------------------------------------------------|
+| `since_id`| integer | Return only messages with `id > since_id`      |
+| `limit`   | integer | Max messages to return (default: 50, max: 200) |
+
+---
+
+## Usage Examples
+
+> **Note for Windows PowerShell users:** Use `Invoke-RestMethod` or call `curl.exe` explicitly. See examples below.
+
+### Create a user
+
+**Bash/Linux:**
+```bash
+curl -X POST http://localhost:8080/users \
+  -H "Content-Type: application/json" \
+  -d '{"username": "fawad"}'
+```
+
+**PowerShell:**
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/users -Method POST -ContentType "application/json" -Body '{"username": "fawad"}'
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "data": {
+    "id": 1,
+    "username": "fawad",
+    "token": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "created_at": "2026-02-16T12:00:00.000Z"
+  }
+}
+```
+
+### Create a group
+
+**Bash/Linux:**
+```bash
+curl -X POST http://localhost:8080/groups \
+  -H "Authorization: Bearer a1b2c3d4-e5f6-7890-abcd-ef1234567890" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Developers"}'
+```
+
+**PowerShell:**
+```powershell
+$token = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+Invoke-RestMethod -Uri http://localhost:8080/groups -Method POST -Headers @{Authorization="Bearer $token"} -ContentType "application/json" -Body '{"name": "Developers"}'
+```
+
+### Join a group
+
+**Bash/Linux:**
+```bash
+curl -X POST http://localhost:8080/groups/1/join \
+  -H "Authorization: Bearer <bob-token>"
+```
+
+**PowerShell:**
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/groups/1/join -Method POST -Headers @{Authorization="Bearer <bob-token>"}
+```
+
+### Send a message
+
+**Bash/Linux:**
+```bash
+curl -X POST http://localhost:8080/groups/1/messages \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Hello, everyone!"}'
+```
+
+**PowerShell:**
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/groups/1/messages -Method POST -Headers @{Authorization="Bearer <token>"} -ContentType "application/json" -Body '{"content": "Hello, everyone!"}'
+```
+
+### Poll for new messages
+
+**Bash/Linux:**
+```bash
+# First poll — get all messages
+curl http://localhost:8080/groups/1/messages \
+  -H "Authorization: Bearer <token>"
+
+# Subsequent polls — only new messages since last seen ID
+curl "http://localhost:8080/groups/1/messages?since_id=42" \
+  -H "Authorization: Bearer <token>"
+```
+
+**PowerShell:**
+```powershell
+# First poll — get all messages
+Invoke-RestMethod -Uri http://localhost:8080/groups/1/messages -Headers @{Authorization="Bearer <token>"}
+
+# Subsequent polls — only new messages since last seen ID
+Invoke-RestMethod -Uri "http://localhost:8080/groups/1/messages?since_id=42" -Headers @{Authorization="Bearer <token>"}
+```
+
+---
+
+## Project Structure
+
+```
+├── public/
+│   └── index.php               # Entry point
+├── src/
+│   ├── Application/            # App bootstrap, DI, routes, middleware, errors
+│   ├── Controllers/            # HTTP request handlers (thin)
+│   ├── Exceptions/             # Custom exception classes
+│   ├── Middleware/              # Auth & JSON response middleware
+│   ├── Repositories/           # Data access layer (PDO/SQLite)
+│   └── Services/               # Business logic layer
+├── database/
+│   ├── schema.sql              # Database schema
+│   └── migrate.php             # Migration script
+├── tests/
+│   ├── TestCase.php            # Base test case with helpers
+│   └── Controllers/            # Integration tests
+├── composer.json
+├── phpunit.xml
+└── README.md
+```
+
+## Design Decisions
+
+- **Bearer token auth** — Each user gets a UUID v4 token on creation. Simple, secure against enumeration, no login flow needed.
+- **Cursor-based pagination** — `since_id` parameter enables efficient polling; new messages are fetched by ID rather than offset, which scales well.
+- **Membership enforcement** — Users must join a group before sending or reading messages (403 Forbidden otherwise).
+- **Creator auto-join** — Group creators are automatically added as members.
+- **WAL mode** — SQLite journal mode set to WAL for concurrent read performance.
+- **Prepared statements only** — All queries use parameterised prepared statements to prevent SQL injection.
+- **Layered architecture** — Controllers → Services → Repositories with clear separation of concerns.
