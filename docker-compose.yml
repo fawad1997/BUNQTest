@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  chat-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bunq-chat-app
+    ports:
+      - "7777:80"
+    volumes:
+      - chat-db:/var/www/html/database
+    environment:
+      - DB_PATH=/var/www/html/database/database.sqlite
+      - APP_DEBUG=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  chat-db:
+    driver: local

@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Tests
+tests/
+phpunit.xml
+.phpunit.cache
+
+# Development
+.env
+.env.local
+composer.phar
+node_modules/
+
+# Documentation
+ASSIGNMENT_INSTRUCTIONS.md
+README.md
+
+# Database (will be created fresh in container)
+database/database.sqlite
+database/*.sqlite
+
+# Logs
+*.log
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore

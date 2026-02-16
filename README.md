@@ -44,6 +44,101 @@ Tests use an **in-memory SQLite** database — no setup required.
 
 ---
 
+## Docker Deployment
+
+The application includes Docker configuration for easy deployment. The container bundles **Nginx**, **PHP-FPM**, **Supervisor**, and the full application (backend + frontend + database).
+
+### Prerequisites
+
+- **Docker** and **docker-compose** installed ([Get Docker](https://docs.docker.com/get-docker/))
+
+### Build the Docker Image
+
+```bash
+docker-compose build
+```
+
+This creates a production-ready image with:
+- PHP 8.2 FPM on Alpine Linux
+- Nginx web server
+- Supervisor process manager
+- SQLite database (pre-migrated)
+- Composer dependencies (optimized autoloader)
+
+### Run the Container
+
+```bash
+# Start in detached mode
+docker-compose up -d
+
+# Check container status
+docker-compose ps
+
+# View logs
+docker-compose logs -f
+```
+
+The application will be available at **http://localhost:8000**:
+- **Frontend:** `http://localhost:8000/`
+- **API:** `http://localhost:8000/users`, `http://localhost:8000/groups`, etc.
+
+### Stop the Container
+
+```bash
+docker-compose down
+```
+
+To remove the database volume as well:
+
+```bash
+docker-compose down -v
+```
+
+### Deploying to a Server
+
+1. **Build and push the image to a registry:**
+
+```bash
+# Tag the image
+docker tag bunqtest-chat-app:latest your-registry.com/chat-app:latest
+
+# Push to registry (Docker Hub, GitHub Container Registry, etc.)
+docker push your-registry.com/chat-app:latest
+```
+
+2. **On the target server, pull and run:**
+
+```bash
+# Pull the image
+docker pull your-registry.com/chat-app:latest
+
+# Run the container
+docker run -d \
+  --name bunq-chat-app \
+  -p 8000:80 \
+  -v chat-db:/var/www/html/database \
+  your-registry.com/chat-app:latest
+```
+
+### Docker Configuration Files
+
+- **`Dockerfile`** — Multi-stage build (composer + production)
+- **`docker-compose.yml`** — Orchestration with volume for database persistence
+- **`docker/nginx.conf`** — Nginx main configuration
+- **`docker/default.conf`** — Virtual host (frontend at `/`, API proxied to PHP-FPM)
+- **`docker/supervisord.conf`** — Process manager for Nginx + PHP-FPM
+
+### Volume Persistence
+
+The Docker volume `chat-db` persists the SQLite database across container restarts. To back up the database:
+
+```bash
+# Copy database from container to host
+docker cp bunq-chat-app:/var/www/html/database/database.sqlite ./backup.sqlite
+```
+
+---
+
 ## Frontend
 
 The frontend is a standalone single-page app in the `frontend/` directory — vanilla JS with Tailwind CSS (CDN), no build step required.
